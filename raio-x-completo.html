@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raio-X da Farmácia · Diagnóstico e plano de correção</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E3B34;--bg:#EAF0EA;--card:#FFFFFF;--line:#D2DCD4;--muted:#5C6B64;--accent:#E8703A;
+--crit:#C0492F;--alert:#C98A12;--brand:#0E3B34;--good:#3F7D52;--crit-bg:#F7E2DC;--alert-bg:#F7ECCF;--good-bg:#DCEBDF;--amb-tx:#8A6D00;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;
+background-image:radial-gradient(circle at 100% 0%,#DCE8DD 0%,transparent 35%);min-height:100dvh}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px 64px}
+.meta{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.08;letter-spacing:-.01em}
+.hero{padding:34px 0 22px}
+.brandmark{display:flex;align-items:center;gap:9px;margin-bottom:18px}
+.brandmark .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(232,112,58,.18)}
+.hero h1{font-size:clamp(30px,8vw,40px);font-weight:800;margin:10px 0 12px}
+.hero h1 .u{color:var(--accent)}
+.hero p{font-size:16px;max-width:46ch}
+.howto{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:20px;font-size:14.5px;color:var(--muted)}
+.howto b{color:var(--ink)}
+.dash{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;border-radius:0 0 16px 16px;padding:12px 16px;margin:0 -16px 26px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 18px rgba(14,59,52,.18)}
+.dash .score{font-family:'IBM Plex Mono';font-weight:600;font-size:26px;line-height:1;min-width:62px;text-align:right}
+.dash .dlabel{flex:1}
+.dash .dlabel .t1{font-family:'Bricolage Grotesque';font-weight:700;font-size:14px}
+.dash .dlabel .t2{font-size:11.5px;color:#AFC6BD}
+.dash .ring{width:46px;height:46px;flex:0 0 auto}
+.frente{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin-bottom:16px}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.fnum{font-family:'IBM Plex Mono';font-size:12px;color:var(--muted)}
+.fhead h2{font-size:20px;font-weight:700;margin-top:2px}
+.fbadge{font-family:'IBM Plex Mono';font-weight:600;font-size:14px;padding:5px 11px;border-radius:99px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.item{padding:14px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:none}
+.item p{font-size:15px;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.opt{font-family:inherit;font-size:12.5px;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:9px;padding:9px 4px;cursor:pointer;transition:all .14s;text-align:center;line-height:1.2}
+.opt:hover{border-color:var(--ink);color:var(--ink)}
+.opt.sel{border-color:var(--accent);background:#FCF0E9;color:var(--accent)}
+details.proto{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#F8FAF8}
+details.proto summary{list-style:none;cursor:pointer;padding:13px 16px;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:space-between;color:var(--ink)}
+details.proto summary::-webkit-details-marker{display:none}
+details.proto summary .chev{transition:transform .2s;color:var(--accent)}
+details.proto[open] summary .chev{transform:rotate(90deg)}
+.proto-body{padding:2px 16px 18px}
+.proto-tag{display:inline-block;font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.plan-empty{font-size:13.5px;color:var(--muted)}
+.plan-verdict{font-size:13.5px;font-weight:600;padding:10px 12px;border-radius:9px;margin-bottom:12px}
+.plan-verdict.crit{background:var(--crit-bg);color:var(--crit)}
+.plan-verdict.alert{background:var(--alert-bg);color:var(--amb-tx)}
+.plan-verdict.good{background:var(--good-bg);color:var(--good)}
+.plan-lbl{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin:4px 0 7px}
+.plan-lbl.crit{color:var(--crit)}.plan-lbl.alert{color:var(--amb-tx)}
+.proto-body ul{margin:0 0 4px}
+.proto-body li{font-size:14px;color:var(--ink);margin:0 0 9px 18px;line-height:1.45}
+.plan-strong{font-size:14px;color:var(--good);font-weight:500;line-height:1.5}
+.result{background:var(--ink);color:#fff;border-radius:18px;padding:26px 20px;margin-top:30px}
+.result .eyebrow{color:#F4A07A}
+.result h2{font-size:23px;font-weight:800;margin:6px 0 4px}
+.bigscore{font-family:'IBM Plex Mono';font-weight:600;font-size:54px;line-height:1;margin:14px 0 2px}
+.bigzone{font-family:'Bricolage Grotesque';font-weight:700;font-size:16px}
+.rsub{font-size:13.5px;color:#BBD0C7;margin:8px 0 4px;max-width:44ch}
+.diag{background:#13473F;border-radius:12px;padding:17px 16px;margin:18px 0}
+.diag .eyebrow{color:#F4A07A;display:block;margin-bottom:8px}
+.diag p{font-size:13.5px;color:#D7E2DB;line-height:1.6}
+.ordem{margin-top:14px}
+.ordem .step{display:flex;gap:11px;padding:11px 0;border-top:1px solid #1C4B44}
+.ordem .step:first-child{border-top:none}
+.ordem .n{font-family:'IBM Plex Mono';font-weight:600;color:#F4A07A;flex:0 0 auto}
+.ordem .stxt{font-size:13px;color:#CFE0D7;line-height:1.5}
+.ordem .stxt b{color:#fff;font-weight:600}
+.rbar{margin-bottom:13px}
+.rbar-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+.rbar-top .nm{font-weight:600}
+.rbar-top .pc{font-family:'IBM Plex Mono';font-weight:600}
+.rbar-track{height:8px;background:#1C4B44;border-radius:99px;overflow:hidden}
+.rbar-fill{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.3,0,.15,1)}
+.cta{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.btn{font-family:inherit;font-size:15px;font-weight:600;border:none;border-radius:12px;padding:15px;cursor:pointer;text-align:center;text-decoration:none;display:block;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-light{background:#fff;color:var(--ink)}
+.foot{text-align:center;font-size:12.5px;color:var(--muted);margin-top:26px;line-height:1.6}
+.foot b{color:var(--ink)}
+.reset{display:block;margin:18px auto 0;background:none;border:none;color:var(--muted);font-family:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{background:#fff}.dash,.howto,.opts,.reset,.cta .btn-accent{display:none}details.proto[open]{display:block}.frente,.result{break-inside:avoid;box-shadow:none}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.ident{background:#F8FAF8;border:1px solid var(--line);border-radius:12px;padding:14px 14px;margin-top:18px}
+.ident-h{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.ident input.invalid{border-color:var(--crit);background:#FCEEEA}
+.ident-err{font-size:12.5px;color:var(--crit);margin-top:8px;font-weight:600}
+.ident input{width:100%;font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:8px;color:var(--ink);background:#fff}
+.ident input:last-child{margin-bottom:0}
+.laudo{display:none}
+.laudo *{box-sizing:border-box}
+.laudo .doc{max-width:760px;margin:0 auto;color:#15211e;font-family:'IBM Plex Sans',sans-serif}
+.laudo .lhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid var(--brand);padding-bottom:16px;margin-bottom:8px}
+.laudo .lbrand{display:flex;gap:12px;align-items:center}
+.laudo .mono{width:50px;height:50px;border-radius:11px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-weight:800;font-size:21px}
+.laudo .bname{font-family:'Bricolage Grotesque';font-weight:800;font-size:18px;color:var(--brand);line-height:1.1}
+.laudo .btag{font-size:11px;color:#5C6B64;margin-top:2px}
+.laudo .ldate{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#5C6B64;text-align:right}
+.laudo h2.lt{font-family:'Bricolage Grotesque';font-weight:800;font-size:24px;margin:18px 0 2px}
+.laudo .lsub{font-size:13px;color:#5C6B64;margin-bottom:18px}
+.laudo .lid{font-size:12.5px;color:#15211e;background:#F1F5F2;border-radius:9px;padding:11px 13px;margin-bottom:20px}
+.laudo .lid b{color:var(--brand)}
+.laudo .sec{margin:0 0 20px;break-inside:avoid}
+.laudo .sec-h{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);font-weight:600;border-bottom:1px solid #D2DCD4;padding-bottom:5px;margin-bottom:11px}
+.laudo .verdict-line{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.laudo .vbig{font-family:'IBM Plex Mono';font-weight:600;font-size:34px;color:var(--brand)}
+.laudo .vword{font-family:'Bricolage Grotesque';font-weight:700;font-size:15px}
+.laudo p.par{font-size:13px;line-height:1.65;color:#26332f}
+.laudo table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.laudo th{text-align:left;font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#5C6B64;border-bottom:1.5px solid #D2DCD4;padding:6px 4px}
+.laudo td{padding:8px 4px;border-bottom:1px solid #E6ECE7}
+.laudo td.pc{font-family:'IBM Plex Mono';font-weight:600;text-align:right}
+.laudo .tag{font-family:'IBM Plex Mono';font-size:10px;font-weight:600;padding:3px 8px;border-radius:99px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.laudo .tag.crit{background:#F7E2DC;color:#A23B23}
+.laudo .tag.alert{background:#F7ECCF;color:#8A6D00}
+.laudo .tag.good{background:#DCEBDF;color:#2F6340}
+.laudo .step{display:flex;gap:11px;padding:9px 0;border-top:1px solid #E6ECE7}
+.laudo .step:first-child{border-top:none}
+.laudo .step .n{font-family:'IBM Plex Mono';font-weight:700;color:var(--brand)}
+.laudo .step .x{font-size:12.5px;line-height:1.55;color:#26332f}
+.laudo .step .x b{color:#15211e}
+.laudo .fblock{margin-bottom:15px;break-inside:avoid}
+.laudo .fblock .fh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.laudo .fblock .fn{font-family:'Bricolage Grotesque';font-weight:700;font-size:14px}
+.laudo .fblock .fp{font-family:'IBM Plex Mono';font-weight:600;font-size:13px}
+.laudo .fblock .vd{font-size:11.5px;color:#5C6B64;margin-bottom:6px}
+.laudo .fblock ul{margin:0}
+.laudo .fblock li{font-size:12px;line-height:1.5;color:#26332f;margin:0 0 5px 16px}
+.laudo .lbl{font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#A23B23;margin:4px 0 4px}
+.laudo .close{background:#F1F5F2;border-left:3px solid var(--brand);border-radius:0 9px 9px 0;padding:15px 16px;margin-top:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.laudo .close .ch{font-family:'Bricolage Grotesque';font-weight:700;font-size:15px;color:var(--brand);margin-bottom:7px}
+.laudo .close p{font-size:12.5px;line-height:1.6;color:#26332f}
+.laudo .lsign{margin-top:18px;border-top:1px solid #D2DCD4;padding-top:12px;font-size:12px;color:#5C6B64}
+.laudo .lsign b{color:#15211e;font-size:13px}
+.laudo{display:none;background:var(--bg);min-height:100vh;padding-bottom:40px}
+body.show-laudo .wrap{display:none}
+body.show-laudo .laudo{display:block}
+.laudo .doc{background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(14,59,52,.12);padding:30px 26px;margin:0 auto;max-width:780px}
+.laudo-bar{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 16px;margin-bottom:18px}
+.laudo-bar .lb-title{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#AFC6BD}
+.laudo-bar .lb-actions{display:flex;gap:8px}
+.laudo-bar button{font-family:inherit;font-size:13px;font-weight:600;border:none;border-radius:9px;padding:9px 13px;cursor:pointer}
+.laudo-bar .lb-print{background:var(--accent);color:#fff}
+.laudo-bar .lb-back{background:transparent;color:#CFE0D7;border:1px solid #2E6E66}
+.laudo-hint{max-width:780px;margin:0 auto 14px;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5;padding:0 12px}
+@media print{
+  @page{margin:15mm}
+  html,body{background:#fff!important;background-image:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{display:none!important}
+  .laudo{display:block!important;background:#fff!important;min-height:0!important;padding:0!important}
+  .laudo-bar,.laudo-hint{display:none!important}
+  .laudo .doc{box-shadow:none!important;border-radius:0!important;padding:0!important;max-width:100%!important}
+}
+
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="brandmark"><span class="dot"></span><span class="meta">Raio-X da Farmácia</span></div>
+    <span class="eyebrow">Diagnóstico + plano de correção sob medida</span>
+    <h1>O exame completo da sua <span class="u">farmácia</span></h1>
+    <p>Responda percorrendo a sua loja. A pontuação se atualiza ao vivo e, em cada frente, o plano de correção é montado a partir das suas próprias respostas.</p>
+    <div class="howto"><b>Como usar:</b> dê uma nota a cada item (Não, Pouco, Em parte, Sim). Abra <b>“Plano de correção”</b> em cada frente para ver o que fazer com base no que você respondeu. No fim, veja o raio-x completo e a ordem de ataque, e use <b>“Salvar meu raio-x”</b> para guardar.</div>
+  </section>
+
+  <div class="dash" id="dash">
+    <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+      <circle cx="18" cy="18" r="15.5" fill="none" stroke="#1C4B44" stroke-width="4"/>
+      <circle id="ringFill" cx="18" cy="18" r="15.5" fill="none" stroke="#E8703A" stroke-width="4" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="97.4" transform="rotate(-90 18 18)"/>
+    </svg>
+    <div class="dlabel"><div class="t1" id="dashWord">Saúde geral da farmácia</div><div class="t2" id="dashProg">Responda os itens para medir ao vivo</div></div>
+    <div class="score" id="dashScore">—</div>
+  </div>
+
+  <div id="content"></div>
+
+  <section class="result" id="result">
+    <span class="eyebrow">Seu raio-x</span>
+    <h2>Diagnóstico da farmácia</h2>
+    <div class="bigscore" id="rScore">—</div>
+    <div class="bigzone" id="rZone">Complete o diagnóstico para ver o resultado</div>
+    <p class="rsub" id="rSub"></p>
+    <div class="diag" id="rDiag" style="display:none"></div>
+    <div id="rBars"></div>
+    <div class="ident">
+      <p class="ident-h">Identificação para gerar o laudo (obrigatório)</p>
+      <input id="idFarmacia" placeholder="Nome da farmácia" oninput="refreshCTA()">
+      <input id="idResp" placeholder="Responsável" oninput="refreshCTA()">
+      <input id="idContato" placeholder="WhatsApp ou e-mail" oninput="refreshCTA()">
+      <input id="idCidade" placeholder="Cidade / UF" oninput="refreshCTA()">
+      <p class="ident-err" id="identErr" style="display:none">Preencha todos os campos para gerar o laudo.</p>
+    </div>
+    <div class="cta">
+      <button class="btn btn-light" onclick="gerarLaudo()">Gerar meu laudo (PDF)</button>
+      <a class="btn btn-accent" id="waBtn" href="#" target="_blank" rel="noopener">Quero ajuda para corrigir e crescer</a>
+    </div>
+  </section>
+
+  <p class="foot" id="signature"></p>
+  <button class="reset" onclick="resetAll()">Recomeçar do zero</button>
+</main>
+<div class="laudo" id="laudo">
+  <div class="laudo-bar">
+    <span class="lb-title">Laudo · Raio-X da Farmácia</span>
+    <span class="lb-actions">
+      <button class="lb-back" onclick="fecharLaudo()">← Voltar</button>
+      <button class="lb-print" onclick="imprimirLaudo()">Salvar em PDF</button>
+    </span>
+  </div>
+  <p class="laudo-hint">Para guardar: toque em “Salvar em PDF” e escolha “Salvar como PDF” (marque “Gráficos de plano de fundo” para manter as cores). Você também pode tirar um print desta tela.</p>
+  <div class="doc" id="laudoDoc"></div>
+</div>
+
+<script>
+const config = {
+  whatsapp: "5591982515696",
+  nome: "Amanda Aguirra",
+  cargo: "Neuromarketing Farmacêutico - Diagnóstico e correção de rota para farmácias independentes",
+  marca: { nome: "Amanda Aguirra", tagline: "Consultoria para farmácias", cor: "#FF0000" },
+  contato: "wa.me/5591982515696"
+};
+
+const DATA = [
+{ nome:"Imagem e atração externa", curto:"Imagem externa",
+  forte:"A frente da sua loja já trabalha a favor. Mantenha a rotina de limpeza e iluminação e use a vitrine como mídia permanente de ofertas.",
+  itens:[
+   {t:"Fachada e letreiro estão em bom estado, visíveis e bem iluminados",fix:"Recupere fachada e letreiro e garanta iluminação à noite — é a primeira impressão que decide quem entra."},
+   {t:"Nenhuma lâmpada externa queimada; a loja é bem iluminada à noite",fix:"Troque as lâmpadas queimadas e reforce a luz externa; loja apagada à noite parece fechada."},
+   {t:"Calçada, sarjeta e frente estão limpas (sem lixo, mato ou entulho)",fix:"Crie rotina diária de limpeza da frente; sujeira na porta afasta o cliente antes de ele entrar."},
+   {t:"Vidros e vitrine estão limpos e organizados",fix:"Limpe e organize vidros e vitrine e transforme a vitrine numa oferta legível da calçada."},
+   {t:"Ofertas e serviços são comunicados de forma visível de fora da loja",fix:"Coloque uma oferta clara e grande, legível de fora — atrai fluxo sem custo de anúncio."},
+   {t:"A entrada é convidativa e de fácil acesso, sem obstáculos",fix:"Libere a entrada de obstáculos e sinalize bem a porta; acesso confuso perde cliente."}]},
+{ nome:"Ambiente e estrutura interna", curto:"Ambiente interno",
+  forte:"O interior da loja já conspira a favor da venda. Mantenha a organização e a iluminação e proteja esse padrão na rotina da equipe.",
+  itens:[
+   {t:"Piso, prateleiras e balcões estão limpos e organizados",fix:"Implemente rotina de limpeza e organização interna; loja bagunçada encurta a visita do cliente."},
+   {t:"Móveis e gôndolas estão em bom estado de conservação",fix:"Recupere ou troque móveis e gôndolas danificados; conservação comunica cuidado e confiança."},
+   {t:"A iluminação interna é adequada, sem pontos escuros",fix:"Reforce a luz sobre gôndolas e balcão; ponto escuro mata a compra por impulso."},
+   {t:"O ambiente é climatizado/ventilado e confortável",fix:"Garanta climatização e conforto; cliente confortável permanece mais e compra mais."},
+   {t:"A circulação é ampla: o cliente transita sem dificuldade",fix:"Abra os corredores; circulação livre aumenta o número de categorias visitadas."},
+   {t:"A sinalização interna é clara (setores e categorias identificados)",fix:"Sinalize setores com letreiros simples; reduz o “não achei” e libera o atendente para vender."}]},
+{ nome:"Exposição e merchandising", curto:"Exposição",
+  forte:"Sua exposição já está extraindo valor dos melhores espaços. Mantenha o planograma vivo e revise pontas e pontos quentes periodicamente.",
+  itens:[
+   {t:"Existe um planograma definido e ele é seguido",fix:"Defina um planograma e faça a equipe segui-lo; exposição ao acaso desperdiça os melhores espaços."},
+   {t:"As pontas de gôndola têm produtos de alto giro/margem ou em promoção",fix:"Use as pontas só para alto giro, alta margem ou promoção — nunca um item parado."},
+   {t:"Produtos de impulso estão bem posicionados no balcão e na fila do caixa",fix:"Monte o checkout com itens de impulso (baixo valor, decisão rápida) para elevar o ticket."},
+   {t:"Os pontos quentes têm os produtos certos; os pontos frios são trabalhados",fix:"Coloque os campeões na altura dos olhos e no fluxo principal; trabalhe os pontos frios com chamada."},
+   {t:"Os preços estão visíveis e bem comunicados em todos os produtos",fix:"Garanta preço visível em tudo; produto sem preço gera dúvida e perde a venda por impulso."},
+   {t:"Nenhum produto importante está escondido ou de difícil localização",fix:"Faça o “teste do cliente novo” e reposicione tudo o que ninguém acha sozinho."}]},
+{ nome:"Mix × público × localização", curto:"Mix × público",
+  forte:"Seu mix conversa com o público do bairro — uma vantagem real. Monitore mudanças no perfil de quem entra para manter esse encaixe.",
+  itens:[
+   {t:"Conheço o perfil real de quem frequenta a loja (idade, renda, hábitos)",fix:"Mapeie o perfil real de quem entra (idade, renda, demanda); é a base de toda decisão de mix."},
+   {t:"O mix de produtos está alinhado à demanda do bairro e do público",fix:"Ajuste a curva de produtos ao público do bairro; vender o que ele não procura trava o giro."},
+   {t:"Mapeio a concorrência do entorno e sei quais são os meus diferenciais",fix:"Mapeie a concorrência do entorno e defina onde competir por preço e onde competir por serviço."},
+   {t:"Identifico oportunidades de produtos/serviços ainda não exploradas localmente",fix:"Encontre a categoria que o público pede e você sub-explora (dermo, infantil, geriátrico, perfumaria)."},
+   {t:"Produtos parados e de baixo giro são identificados e tratados",fix:"Liquide o estoque parado para liberar capital e espaço para o que realmente vende."},
+   {t:"As categorias estratégicas para o meu público estão bem abastecidas",fix:"Garanta abastecimento constante das categorias-chave do seu público; ruptura nelas dói no faturamento."}]},
+{ nome:"Técnica de venda", curto:"Técnica de venda",
+  forte:"Sua equipe já vende com método — esse é um diferencial caro de construir. Mantenha o treino e acompanhe ticket e conversão para não regredir.",
+  itens:[
+   {t:"A equipe aborda o cliente com método (vai além do “pois não?”)",fix:"Padronize a abordagem: troque o “pois não?” por uma pergunta que abre conversa e revela a necessidade."},
+   {t:"Há sondagem real da necessidade antes de oferecer o produto",fix:"Treine 2 ou 3 perguntas-chave de sondagem antes de indicar; aumentam o acerto e o ticket."},
+   {t:"A venda adicional / cross-sell é praticada de forma ética",fix:"Implemente a venda associada que agrega ao tratamento (ex.: probiótico com antibiótico)."},
+   {t:"A equipe contorna a objeção de preço sem recorrer só ao desconto",fix:"Dê respostas prontas de valor e benefício para a objeção de preço, sem recorrer ao desconto."},
+   {t:"O ticket médio é acompanhado e trabalhado",fix:"Comece a acompanhar e trabalhar o ticket médio semanalmente."},
+   {t:"A conversão (quem entra × quem compra) é observada",fix:"Observe a conversão (quem entra × quem compra); é o termômetro do balcão."}]},
+{ nome:"Conhecimento e equipe", curto:"Equipe",
+  forte:"Sua equipe domina produto e cliente — base de indicação e fidelização. Mantenha o treino curto e constante e reconheça resultados.",
+  itens:[
+   {t:"A equipe domina os produtos que vende (indicação, uso, diferenciais)",fix:"Treine a equipe nos produtos-chave (indicação, uso, diferencial) com um guia de consulta rápida."},
+   {t:"A equipe entende para quem está vendendo (perfil do cliente)",fix:"Alinhe a equipe sobre o perfil do público para que indique com precisão."},
+   {t:"Há rotina de treinamento e atualização da equipe",fix:"Crie treinamento curto e semanal (15–20 min); constância vence intensidade."},
+   {t:"Há liderança presente e padrões de atendimento definidos",fix:"Defina padrões de atendimento (o que sempre e o que nunca fazer) e cobre-os com liderança presente."},
+   {t:"O clima e a mentalidade da equipe favorecem a venda e o cliente",fix:"Trabalhe a mentalidade de que indicar bem é cuidar do paciente; reconheça resultados."}]},
+{ nome:"Experiência e fidelização", curto:"Fidelização",
+  forte:"Você já retém e gera indicação — o crescimento mais barato que existe. Mantenha o cadastro ativo e os gatilhos de recompra rodando.",
+  itens:[
+   {t:"Existe cadastro de clientes e uma forma de recontato",fix:"Implante o cadastro no caixa (nome + WhatsApp); sem contato não há recompra nem indicação."},
+   {t:"Há ações de recompra e relacionamento (lembrete, retorno de tratamento)",fix:"Crie gatilhos de recompra para o crônico (lembrete de fim de cartela) — receita previsível."},
+   {t:"O atendimento é humanizado e gera confiança",fix:"Padronize um atendimento humanizado que gere confiança, não apenas transação."},
+   {t:"Há protocolo claro para resolver falhas e insatisfações",fix:"Crie um protocolo de recuperação de falhas; problema bem resolvido fideliza mais que venda sem atrito."},
+   {t:"Os clientes indicam a farmácia espontaneamente",fix:"Peça indicação no momento certo ao cliente satisfeito; ele indica quando convidado."}]},
+{ nome:"Gestão, estoque e finanças", curto:"Gestão e finanças",
+  forte:"Você tem o controle que sustenta o crescimento. Mantenha a leitura semanal dos números e a disciplina de estoque e precificação.",
+  itens:[
+   {t:"A ruptura de estoque é monitorada e a reposição é ágil",fix:"Defina estoque mínimo dos campeões de giro e agilize a reposição; falta na prateleira é venda perdida."},
+   {t:"A validade e as perdas são controladas",fix:"Revise validade e perdas periodicamente; perda silenciosa corrói a margem."},
+   {t:"A precificação considera margem, concorrência e público",fix:"Revise a precificação por categoria: proteja margem onde há serviço, diferencie onde há concorrência."},
+   {t:"O impacto tributário é considerado na formação de preço",fix:"Considere o regime tributário ao formar o preço, para não vender no prejuízo achando que tem lucro."},
+   {t:"Os indicadores básicos são acompanhados (faturamento, ticket, margem)",fix:"Acompanhe três números por semana: faturamento, ticket médio e margem."},
+   {t:"Há controle de fluxo de caixa",fix:"Implante um controle simples de fluxo de caixa; sem ele, gestão é adivinhação."}]}
+];
+
+const OPTS=[["Não",0],["Pouco",1],["Em parte",2],["Sim",3]];
+const RING=97.4;
+const answers=DATA.map(f=>f.itens.map(()=>null));
+const $=id=>document.getElementById(id);
+const STORE="raioxfarmacia_v2";
+
+function save(){try{localStorage.setItem(STORE,JSON.stringify(answers));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(STORE));if(Array.isArray(d))d.forEach((f,i)=>f.forEach((v,j)=>{if(answers[i]&&j<answers[i].length)answers[i][j]=v;}));}catch(e){}}
+
+function zone(p){return p<40?"crit":p<70?"alert":"good"}
+function zoneWord(p){return p<40?"Crítico":p<70?"Em alerta":"Saudável"}
+function zoneColor(z){return z==="crit"?"var(--crit)":z==="alert"?"var(--alert)":"var(--good)"}
+function barColor(z){return z==="crit"?"#E07A5F":z==="alert"?"#E6B450":"#6FB07F"}
+
+function frentePct(i){const a=answers[i].filter(v=>v!==null);if(!a.length)return null;return Math.round(a.reduce((x,y)=>x+y,0)/(a.length*3)*100);}
+function overall(){const d=[];answers.forEach((_,i)=>{const p=frentePct(i);if(p!==null)d.push(p);});if(!d.length)return null;return Math.round(d.reduce((x,y)=>x+y,0)/d.length);}
+function answeredCount(){return answers.flat().filter(v=>v!==null).length}
+function totalItems(){return answers.flat().length}
+
+function render(){
+  let html="";
+  DATA.forEach((f,i)=>{
+    html+=`<section class="frente"><div class="fhead"><div><div class="fnum">FRENTE ${i+1} DE 8</div><h2>${f.nome}</h2></div><div class="fbadge" id="fb${i}">—</div></div>`;
+    f.itens.forEach((it,j)=>{
+      html+=`<div class="item"><p>${it.t}</p><div class="opts">`;
+      OPTS.forEach(([lab,val])=>html+=`<button class="opt" id="o-${i}-${j}-${val}" onclick="setA(${i},${j},${val})">${lab}</button>`);
+      html+=`</div></div>`;
+    });
+    html+=`<details class="proto"><summary><span class="proto-tag">Plano de correção</span><span class="chev">›</span></summary><div class="proto-body" id="plan${i}"></div></details></section>`;
+  });
+  $("content").innerHTML=html;
+  answers.forEach((f,i)=>f.forEach((v,j)=>{if(v!==null)markBtn(i,j,v);}));
+  updateAll();
+}
+function markBtn(i,j,val){OPTS.forEach(([_,v])=>{const b=$(`o-${i}-${j}-${v}`);if(b)b.classList.toggle("sel",v===val);});}
+function setA(i,j,val){answers[i][j]=val;markBtn(i,j,val);save();updateAll();}
+
+function verdict(z,p){
+  if(z==="crit")return `Frente crítica — ${p}%. Aqui você perde faturamento agora; é prioridade máxima.`;
+  if(z==="alert")return `Em alerta — ${p}%. Funciona, mas está deixando dinheiro na mesa.`;
+  return `Saudável — ${p}%. Esta frente é uma força da sua farmácia.`;
+}
+function renderPlan(i){
+  const f=DATA[i],el=$(`plan${i}`);if(!el)return;
+  const ans=answers[i];
+  if(ans.every(v=>v===null)){el.innerHTML=`<p class="plan-empty">Responda os itens acima e o plano desta frente aparece aqui, montado a partir das suas respostas.</p>`;return;}
+  const p=frentePct(i),z=zone(p);
+  const weak=[],mid=[];
+  ans.forEach((v,j)=>{if(v===0||v===1)weak.push(j);else if(v===2)mid.push(j);});
+  let h=`<div class="plan-verdict ${z}">${verdict(z,p)}</div>`;
+  if(weak.length){h+=`<p class="plan-lbl crit">Corrija primeiro</p><ul>`;weak.forEach(j=>h+=`<li>${f.itens[j].fix}</li>`);h+=`</ul>`;}
+  if(z!=="good"&&mid.length){h+=`<p class="plan-lbl alert">Ajustes finos</p><ul>`;mid.forEach(j=>h+=`<li>${f.itens[j].fix}</li>`);h+=`</ul>`;}
+  if(z==="good"&&!weak.length){h+=`<p class="plan-strong">${f.forte}</p>`;}
+  el.innerHTML=h;
+}
+
+function updateAll(){
+  DATA.forEach((f,i)=>{
+    const p=frentePct(i),b=$(`fb${i}`);
+    if(p===null){b.textContent="—";b.style.background="var(--bg)";b.style.color="var(--muted)";}
+    else{b.textContent=p+"%";const z=zone(p);
+      b.style.background=z==="crit"?"var(--crit-bg)":z==="alert"?"var(--alert-bg)":"var(--good-bg)";
+      b.style.color=zoneColor(z);}
+    renderPlan(i);
+  });
+  const ov=overall();
+  $("dashScore").textContent=ov===null?"—":ov+"%";
+  $("dashProg").textContent=`${answeredCount()} de ${totalItems()} itens respondidos`;
+  $("dashWord").textContent=ov===null?"Saúde geral da farmácia":"Saúde geral: "+zoneWord(ov);
+  $("ringFill").style.strokeDashoffset=ov===null?RING:RING*(1-ov/100);
+  $("ringFill").style.stroke=ov===null?"#E8703A":barColor(zone(ov));
+  renderResult(ov);
+}
+
+function firstAction(i){
+  const ans=answers[i];
+  for(let j=0;j<ans.length;j++)if(ans[j]===0||ans[j]===1)return DATA[i].itens[j].fix;
+  for(let j=0;j<ans.length;j++)if(ans[j]===2)return DATA[i].itens[j].fix;
+  return DATA[i].forte;
+}
+function renderResult(ov){
+  if(ov===null){$("rScore").textContent="—";$("rZone").textContent="Complete o diagnóstico para ver o resultado";$("rSub").textContent="";$("rDiag").style.display="none";$("rBars").innerHTML="";buildCTA(null,null);return;}
+  $("rScore").textContent=ov+"%";
+  $("rZone").textContent="Saúde geral: "+zoneWord(ov);
+  const subs={crit:"Há frentes drenando faturamento agora. A ordem de ataque abaixo mostra por onde começar.",alert:"A farmácia funciona, mas deixa dinheiro na mesa em pontos específicos. Siga a ordem de ataque.",good:"Base sólida. Foque nas poucas frentes em alerta e proteja o que já funciona."};
+  $("rSub").textContent=subs[zone(ov)];
+
+  const ansF=DATA.map((f,i)=>({i,p:frentePct(i)})).filter(o=>o.p!==null).sort((a,b)=>a.p-b.p);
+  const best=ansF[ansF.length-1],worst=ansF[0];
+  const nCrit=ansF.filter(o=>o.p<40).length;
+  let diag=`<span class="eyebrow">Seu diagnóstico</span><p>Sua farmácia está com saúde geral de <b>${ov}%</b> (${zoneWord(ov)}). `;
+  if(best.p>=70)diag+=`A sua maior força hoje é <b>${DATA[best.i].curto}</b> (${best.p}%). `;
+  diag+=`O ponto que mais trava o crescimento agora é <b>${DATA[worst.i].curto}</b> (${worst.p}%). `;
+  if(nCrit>1)diag+=`Você tem <b>${nCrit} frentes em estado crítico</b> — concentre energia nelas antes de qualquer outra coisa.`;
+  else if(nCrit===1)diag+=`Comece pela frente crítica e avance na ordem abaixo.`;
+  else diag+=`Não há frente crítica: o jogo agora é lapidar os alertas.`;
+  diag+=`</p>`;
+
+  const ataque=ansF.filter(o=>o.p<70).slice(0,3);
+  if(ataque.length){
+    diag+=`<div class="ordem">`;
+    ataque.forEach((o,k)=>{diag+=`<div class="step"><span class="n">${k+1}</span><span class="stxt"><b>${DATA[o.i].curto} (${o.p}%)</b> — ${firstAction(o.i)}</span></div>`;});
+    diag+=`</div>`;
+  } else {
+    diag+=`<div class="ordem"><div class="step"><span class="n">✓</span><span class="stxt">Nenhuma frente em alerta ou crítica. Mantenha o padrão e foque em alavancar as suas forças.</span></div></div>`;
+  }
+  const dEl=$("rDiag");dEl.style.display="block";dEl.innerHTML=diag;
+
+  let bars="";
+  DATA.forEach((f,i)=>{const p=frentePct(i);const shown=p===null?0:p;const z=zone(p===null?0:p);
+    bars+=`<div class="rbar"><div class="rbar-top"><span class="nm">${f.curto}</span><span class="pc" style="color:${barColor(z)}">${p===null?"—":p+"%"}</span></div><div class="rbar-track"><div class="rbar-fill" style="width:${shown}%;background:${barColor(z)}"></div></div></div>`;});
+  $("rBars").innerHTML=bars;
+  buildCTA(ov,worst.i);
+}
+function identVals(){return{
+  farm:(document.getElementById('idFarmacia')?.value||"").trim(),
+  resp:(document.getElementById('idResp')?.value||"").trim(),
+  ct:(document.getElementById('idContato')?.value||"").trim(),
+  cid:(document.getElementById('idCidade')?.value||"").trim()};}
+function buildCTA(ov,worst){
+  const v=identVals();let msg=`Olá! Fiz o Raio-X completo da minha farmácia.`;
+  if(v.farm)msg+=`%0AFarmácia: ${encodeURIComponent(v.farm)}`;
+  if(v.resp)msg+=`%0AResponsável: ${encodeURIComponent(v.resp)}`;
+  if(v.ct)msg+=`%0AContato: ${encodeURIComponent(v.ct)}`;
+  if(v.cid)msg+=`%0ALocal: ${encodeURIComponent(v.cid)}`;
+  if(ov!==null)msg+=`%0ASaúde geral: ${ov}% (${zoneWord(ov)}).`;
+  if(worst!=null&&worst>=0)msg+=`%0AMaior prioridade: ${DATA[worst].curto} (${frentePct(worst)}%).`;
+  msg+=`%0AQuero ajuda para executar a correção e crescer.`;
+  $("waBtn").href=`https://wa.me/${config.whatsapp}?text=${msg}`;
+}
+function refreshCTA(){const ov=overall();let worst=-1;DATA.forEach((f,i)=>{const p=frentePct(i);if(p===null)return;if(worst<0||p<frentePct(worst))worst=i;});buildCTA(ov,worst);}
+function resetAll(){answers.forEach(f=>f.fill(null));save();DATA.forEach((f,i)=>f.itens.forEach((_,j)=>markBtn(i,j,null)));updateAll();window.scrollTo(0,0);}
+
+$("signature").innerHTML=`<b>${config.nome}</b><br>${config.cargo}`;
+
+try{document.documentElement.style.setProperty('--brand', config.marca.cor||'#0E3B34');}catch(e){}
+function iniciais(t){return (t||"").trim().split(/\s+/).slice(0,2).map(w=>w[0]?w[0].toUpperCase():"").join("")||"RX";}
+function planParts(i){const ans=answers[i];const p=frentePct(i);if(p===null)return null;const z=zone(p);const weak=[],mid=[];ans.forEach((v,j)=>{if(v===0||v===1)weak.push(DATA[i].itens[j].fix);else if(v===2)mid.push(DATA[i].itens[j].fix);});return{p,z,weak,mid,forte:DATA[i].forte};}
+function gerarLaudo(){
+  const ov=overall();
+  if(ov===null){alert("Responda ao menos uma frente para gerar o laudo.");return;}
+  const ansF=DATA.map((f,i)=>({i,p:frentePct(i)})).filter(o=>o.p!==null).sort((a,b)=>a.p-b.p);
+  const worst=ansF[0],best=ansF[ansF.length-1],nCrit=ansF.filter(o=>o.p<40).length;
+  const farm=(document.getElementById('idFarmacia').value||"").trim();
+  const resp=(document.getElementById('idResp').value||"").trim();
+  const ct=(document.getElementById('idContato').value||"").trim();
+  const cid=(document.getElementById('idCidade').value||"").trim();
+  const faltam=[];
+  [['idFarmacia',farm],['idResp',resp],['idContato',ct],['idCidade',cid]].forEach(([id,val])=>{
+    const el=document.getElementById(id);
+    if(!val){el.classList.add('invalid');faltam.push(id);}else{el.classList.remove('invalid');}
+  });
+  if(faltam.length){document.getElementById('identErr').style.display='block';
+    document.querySelector('.ident').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  document.getElementById('identErr').style.display='none';
+  const data=new Date().toLocaleDateString('pt-BR');
+  let parecer=`Esta farmácia apresenta saúde geral de <b>${ov}%</b>, classificada como <b>${zoneWord(ov)}</b>. `;
+  if(best.p>=70)parecer+=`A principal força identificada é <b>${DATA[best.i].curto}</b> (${best.p}%). `;
+  parecer+=`O fator que mais limita o crescimento no momento é <b>${DATA[worst.i].curto}</b> (${worst.p}%). `;
+  if(nCrit>1)parecer+=`Foram identificadas <b>${nCrit} frentes em estado crítico</b>, que devem concentrar a primeira fase de correção.`;
+  else if(nCrit===1)parecer+=`Há <b>1 frente em estado crítico</b>, que deve ser tratada com prioridade.`;
+  else parecer+=`Não há frentes em estado crítico; o foco recomendado é a lapidação dos pontos em alerta.`;
+
+  let tabela="";
+  DATA.forEach((f,i)=>{const p=frentePct(i);if(p===null)return;const z=zone(p);const w={crit:"Crítico",alert:"Em alerta",good:"Saudável"}[z];
+    tabela+=`<tr><td>${f.nome}</td><td class="pc">${p}%</td><td><span class="tag ${z}">${w}</span></td></tr>`;});
+
+  const ataque=ansF.filter(o=>o.p<70);
+  let plano="";
+  if(ataque.length){ataque.forEach((o,k)=>{plano+=`<div class="step"><span class="n">${k+1}</span><span class="x"><b>${DATA[o.i].curto} (${o.p}%)</b> — ${firstAction(o.i)}</span></div>`;});}
+  else plano=`<div class="step"><span class="n">✓</span><span class="x">Nenhuma frente em alerta ou crítica. Recomenda-se manter o padrão atual e alavancar as forças identificadas.</span></div>`;
+
+  let detalhe="";
+  DATA.forEach((f,i)=>{const pp=planParts(i);if(!pp)return;const w={crit:"Crítico",alert:"Em alerta",good:"Saudável"}[pp.z];
+    detalhe+=`<div class="fblock"><div class="fh"><span class="fn">${f.nome}</span><span class="fp">${pp.p}% · ${w}</span></div><div class="vd">${verdict(pp.z,pp.p)}</div>`;
+    if(pp.weak.length){detalhe+=`<div class="lbl">Corrigir primeiro</div><ul>`;pp.weak.forEach(x=>detalhe+=`<li>${x}</li>`);detalhe+=`</ul>`;}
+    if(pp.z!=="good"&&pp.mid.length){detalhe+=`<div class="lbl" style="color:#8A6D00">Ajustes finos</div><ul>`;pp.mid.forEach(x=>detalhe+=`<li>${x}</li>`);detalhe+=`</ul>`;}
+    if(pp.z==="good"&&!pp.weak.length){detalhe+=`<ul><li>${pp.forte}</li></ul>`;}
+    detalhe+=`</div>`;});
+
+  let idline=[farm?`<b>Farmácia:</b> ${farm}`:"",resp?`<b>Responsável:</b> ${resp}`:"",ct?`<b>Contato:</b> ${ct}`:"",cid?`<b>Local:</b> ${cid}`:""].filter(Boolean).join(" &nbsp;·&nbsp; ");
+  if(!idline)idline="<b>Farmácia:</b> ____________________";
+
+  const html=`
+  <div class="lhead">
+    <div class="lbrand"><div class="mono">${iniciais(config.marca.nome)}</div>
+      <div><div class="bname">${config.marca.nome}</div><div class="btag">${config.marca.tagline}</div></div></div>
+    <div class="ldate">Laudo nº ${Date.now().toString().slice(-6)}<br>${data}</div>
+  </div>
+  <h2 class="lt">Laudo de Diagnóstico — Raio-X da Farmácia</h2>
+  <div class="lsub">Parecer técnico das 8 frentes de crescimento e plano de correção priorizado.</div>
+  <div class="lid">${idline}</div>
+
+  <div class="sec"><div class="sec-h">Parecer geral</div>
+    <div class="verdict-line"><span class="vbig">${ov}%</span><span class="vword">Saúde geral: ${zoneWord(ov)}</span></div>
+    <p class="par">${parecer}</p></div>
+
+  <div class="sec"><div class="sec-h">Quadro de pontuação</div>
+    <table><thead><tr><th>Frente</th><th style="text-align:right">Pontuação</th><th>Situação</th></tr></thead><tbody>${tabela}</tbody></table></div>
+
+  <div class="sec"><div class="sec-h">Plano prioritário — ordem de ataque</div>${plano}</div>
+
+  <div class="sec"><div class="sec-h">Detalhamento por frente</div>${detalhe}</div>
+
+  <div class="sec"><div class="sec-h">Próximos passos</div>
+    <div class="close"><div class="ch">Do diagnóstico à execução</div>
+    <p>Este laudo identifica onde a farmácia perde faturamento e o que corrigir primeiro. O diagnóstico é o ponto de partida — a transformação acontece na execução acompanhada: planejamento da correção de rota, implementação e acompanhamento dos resultados, lado a lado com você e a sua equipe. Para levar este laudo do papel ao balcão, fale comigo e demos o próximo passo juntos.</p></div></div>
+
+  <div class="lsign"><b>${config.nome}</b><br>${config.cargo}<br>${config.contato}</div>`;
+  document.getElementById('laudoDoc').innerHTML=html;
+  document.body.classList.add('show-laudo');
+  window.scrollTo(0,0);
+}
+function fecharLaudo(){document.body.classList.remove('show-laudo');window.scrollTo(0,0);}
+function imprimirLaudo(){try{window.print();}catch(e){alert('Se a janela de impressão não abrir, tire um print desta tela ou use Compartilhar > Imprimir do seu navegador.');}}
+load();render();
+</script>
+</body>
+</html>
